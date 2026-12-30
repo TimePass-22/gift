@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Our Galaxy</title>
+<script>
+// ===== EDIT HERE =====
+const DETAILS={herName:"Sejal",song:"Man.mp3",
+photos:[["1.jpeg","Uss"],["2.jpeg","more of Us"],["3.jpeg","My favourite view"],["4.jpeg","hUSS hUSS"]],
+memories:[["Random calls","The ones with no reason at all."],["Comfortable silences","Nothing to say, and nothing feels missing."],["Spontaneous plans","I want many more of these with you."],["Laughing too much","Until we forget what was even funny."]],
+confessions:[
+["I fell before I knew","I honestly don’t know the exact day. It happened in the smallest moments: random conversations with no purpose, stupid jokes that became hilarious because we were laughing together, little updates about your day.\n\nI didn’t fall for some imaginary version of you. I fell for your weirdness, your humour, your laugh, your mood swings and your softness.\n\nWithout either of us planning it, my favourite person became the person I got to call mine."],
+["What I kept to myself","There were times you looked particularly pretty, and I wanted to tell you, but I’d make some stupid joke instead.\n\nI noticed when your mood changed, even when you pretended everything was fine. I remembered stories you told me weeks ago.\n\nYou never had to be interesting or cheerful for me to enjoy your company. Tell me the most boring part of your day, and I’d still want to hear it."],
+["The plot twist","I never expected my best friend to become my favourite love story.\n\nI don’t want us to become so busy being the perfect couple that we forget to be the two idiots who became best friends.\n\nI can’t promise every day will be perfect. I can promise to keep learning how to understand you.\n\nI wouldn’t trade this plot twist for anything."]],
+calm:["Hey you. Take a little breath, okay?","Not every delayed reply means something bad.","Not every silence needs an explanation.","If something bothers you, tell me. If you need reassurance, ask me.","You aren’t annoying, difficult or a burden.","One difficult day doesn’t erase a hundred beautiful ones.","I’m proud of you. One thing at a time, madam. 😭"]};
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0B1030;color:#f4efe2;font:16px/1.6 system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;max-width:440px;margin:auto}
+section{position:absolute;inset:64px 0 76px;overflow-y:auto;padding:4px 20px 16px;text-align:center;opacity:0;visibility:hidden;transform:scale(.85);transition:.8s}
+section.on{opacity:1;visibility:visible;transform:none}
+h1,h2{font:300 28px/1.3 Georgia,serif;color:#FFD98E;margin-bottom:12px}
+p{margin:10px 0;white-space:pre-line}
+button{font:inherit;min-width:48px;min-height:48px;padding:8px 18px;border:1px solid #FFD98E88;border-radius:24px;background:#141b4a;color:#FFD98E;cursor:pointer}
+#music{position:absolute;top:10px;right:10px;z-index:3}
+nav{position:absolute;bottom:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}
+.sky{position:relative;height:300px;touch-action:none;user-select:none;-webkit-user-select:none}
+.star{position:absolute;width:56px;height:56px;margin:-28px;padding:0;border:0;background:radial-gradient(circle,#fff 0 5px,#FFD98E 7px,#FFD98E33 14px,#0000 26px);animation:tw 2s infinite alternate}
+@keyframes tw{to{transform:scale(1.25)}}
+svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:#FFD98E;stroke-width:1.5;fill:none}
+#moon{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;box-shadow:inset -18px -6px 0 #FFD98E;background:none;border:0;cursor:grab}
+#scope{border:1px solid #FFD98E55;border-radius:16px;height:240px}
+#lens{position:absolute;width:110px;height:110px;margin:-55px;border:3px solid #FFD98E;border-radius:50%;box-shadow:0 0 0 999px #050819ee;pointer-events:none}
+#scope{overflow:hidden}
+#breath{width:150px;height:150px;margin:14px auto;border-radius:50%;border:0;background:radial-gradient(circle,#fff,#FFD98E 30%,#0000 70%);transition:transform 4s ease-in-out}
+textarea{width:100%;height:150px;padding:12px;font:inherit;color:#fff;background:#141b4acc;border:1px solid #FFD98E66;border-radius:16px;margin-bottom:12px;transition:1.2s}
+textarea.gone{transform:translate(200px,-260px) scale(.02) rotate(30deg);opacity:0}
+.planet{width:64px;height:64px;margin:-32px;position:absolute;border:0;padding:0;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff1cc,#c08b3e 55%,#4a2f55)}
+#view{position:absolute;left:50%;top:50%;width:150px;margin:-95px -75px;transition:.6s;transform:scale(0)}
+#view.show{transform:none}
+#frame{height:165px;border:2px solid #FFD98E;border-radius:80px 80px 12px 12px;overflow:hidden;background:#141b4a;display:flex;align-items:center;justify-content:center}
+#frame img{width:100%;height:100%;object-fit:contain}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c"></canvas>
+<main>
+<button id="music">Play</button>
+<section class="on"><h1 style="margin-top:60px"><span class="nm"></span>, look up.</h1><p>Tap the brightest star.</p><div class="sky" style="height:200px"><button class="star" id="begin" style="left:50%;top:50%" aria-label="Begin"></button></div></section>
+<section><h2>No grand plan</h2><p>Draw a line from one star to the other.<br>(Or tap both.)</p><div class="sky" id="draw"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="thread" vector-effect="non-scaling-stroke"/></svg><button class="star" style="left:18%;top:70%" aria-label="First star"></button><button class="star" style="left:82%;top:25%" aria-label="Second star"></button></div><p id="met"></p></section>
+<section><h2>What I want to keep</h2><div class="sky" id="cons" style="height:260px"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="links" vector-effect="non-scaling-stroke"/></svg></div><p id="mem" aria-live="polite">Tap each star.</p></section>
+<section><h2>Late nights</h2><p>Drag the moon across.</p><div class="sky" id="night" style="height:180px"><button id="moon" aria-label="Moon, use arrow keys"></button></div><div id="talk"></div></section>
+<section><h2>Things I haven’t told you</h2><p>Move the telescope to find three stars.</p><div class="sky" id="scope"><div id="lens"></div></div><div id="found"></div><p id="conf" aria-live="polite"></p></section>
+<section><h2>When you overthink</h2><p>Tap the star. Breathe in as it grows, out as it settles.</p><button id="breath" aria-label="Breathe"></button><p id="calm" aria-live="polite"></p></section>
+<section><h2>I’m listening</h2><p>Yap about your whole day. Anything and everything. Nothing is saved or sent.</p><textarea id="yap" aria-label="Your day" placeholder="So today…"></textarea><button id="release">Let it go</button><p id="heard"></p></section>
+<section><h2>Our orbit</h2><p>Tap a planet.</p><div class="sky" id="orbit" style="height:330px"><div id="view"><div id="frame"></div><p id="cap"></p></div></div></section>
+<section><h2>And written in the stars</h2><p>Tap the sky.</p><div class="sky" id="final" style="height:260px"></div><p id="choose"></p></section>
+<nav><button id="back">Back</button><span id="count"></span><button id="next">Onward</button></nav>
+</main><audio id="song" loop preload="none"></audio>
+<script>
+const $=s=>document.querySelector(s),S=[...document.querySelectorAll("section")],song=$("#song"),mb=$("#music");
+document.querySelectorAll(".nm").forEach(e=>e.textContent=DETAILS.herName);
+song.src=DETAILS.song;
+const none=()=>{mb.textContent="No song";mb.disabled=true};
+const play=()=>song.play().catch(e=>{if(e.name==="NotSupportedError")none()});
+song.onplay=()=>mb.textContent="Pause";song.onpause=()=>{if(!song.error)mb.textContent="Play"};song.onerror=none;
+mb.onclick=()=>song.paused?play():song.pause();
+
+// starfield and name
+const cv=$("#c"),x=cv.getContext("2d");let W,H,warp=0,spell=null;
+const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;spell=null};size();onresize=size;
+const stars=Array.from({length:420},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.4,p:Math.random()*6}));
+function frame(t){
+  x.clearRect(0,0,W,H);
+  stars.forEach((s,i)=>{
+    const target=spell&&spell[i];
+    if(target){s.x+=(target[0]-s.x)*.05;s.y+=(target[1]-s.y)*.05}
+    else if(warp>.1){s.x+=(s.x-W/2)*warp*.01;s.y+=(s.y-H/2)*warp*.01;if(s.x<0||s.x>W||s.y<0||s.y>H){s.x=Math.random()*W;s.y=Math.random()*H}}
+    x.globalAlpha=target?1:.4+.4*Math.sin(t/700+s.p);x.fillStyle=target||i%9==0?"#FFD98E":"#fff";
+    x.beginPath();x.arc(s.x,s.y,target?2:s.r,0,7);x.fill();
+  });
+  warp*=.96;requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+let now=0;
+function go(n){
+  S[now].classList.remove("on");now=(n+S.length)%S.length;S[now].classList.add("on");S[now].scrollTop=0;
+  $("nav").hidden=now===0;$("#count").textContent=(now+1)+" / "+S.length;
+  $("#next").textContent=now===S.length-1?"Again":"Onward";
+  if(spell){spell=null;stars.forEach(s=>{s.x=Math.random()*W;s.y=Math.random()*H})}
+}
+$("nav").hidden=true;
+$("#begin").onclick=()=>{play();warp=9;go(1)};
+$("#back").onclick=()=>go(now-1);$("#next").onclick=()=>go(now+1);
+
+// 2: join two stars
+const draw=$("#draw"),ends=[...draw.querySelectorAll(".star")],picked=new Set();
+const pos=(el,e)=>{const r=el.getBoundingClientRect();return[Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)),Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))]};
+function joined(){$("#thread").setAttribute("d","M18 70Q40 20 82 25");$("#met").textContent="I didn’t meet you with a plan to make you mine.\nSomewhere along the way, familiar things started meaning more."}
+let drawing=false;
+draw.onpointerdown=e=>{drawing=true;draw.setPointerCapture(e.pointerId)};
+draw.onpointermove=e=>{if(!drawing)return;const[a,b]=pos(draw,e);$("#thread").setAttribute("d",`M18 70L${a} ${b}`);if(Math.hypot(a-82,b-25)<12){drawing=false;joined()}};
+draw.onpointerup=e=>{drawing=false;const[a,b]=pos(draw,e);if(Math.hypot(a-18,b-70)<14)picked.add(0);if(Math.hypot(a-82,b-25)<14)picked.add(1);if(picked.size===2)joined()};
+ends.forEach((b,i)=>b.onclick=()=>{picked.add(i);if(picked.size===2)joined()});
+
+// 3: memory constellation
+const pts=[[15,75],[38,28],[65,62],[85,20]],lit=[];
+DETAILS.memories.forEach(([d,t],i)=>{const b=document.createElement("button");b.className="star";b.style.cssText=`left:${pts[i][0]}%;top:${pts[i][1]}%`;b.setAttribute("aria-label",d);
+  b.onclick=()=>{$("#mem").textContent=d+"\n"+t;lit[i]=1;$("#links").setAttribute("d",pts.map((p,j)=>j&&lit[j]&&lit[j-1]?`M${pts[j-1]}L${p}`:"").join(""))};$("#cons").append(b)});
+
+// 4: moon
+const moon=$("#moon"),night=$("#night"),talks=["“So what did you do today?”","The whole day, from start to end.","Anything and everything to yap about.","And somehow I still don’t want it to end."];
+let m=8;
+function setMoon(v){m=Math.max(8,Math.min(92,v));moon.style.left=m+"%";moon.style.top=(85-Math.sin((m-8)/84*Math.PI)*60)+"%";
+  $("#talk").replaceChildren(...talks.slice(0,Math.floor((m-8)/84*4.01)).map(t=>Object.assign(document.createElement("p"),{textContent:t})))}
+setMoon(8);
+moon.onpointerdown=e=>moon.setPointerCapture(e.pointerId);
+moon.onpointermove=e=>{if(moon.hasPointerCapture(e.pointerId))setMoon(pos(night,e)[0])};
+moon.onkeydown=e=>{if(e.key==="ArrowRight")setMoon(m+21);if(e.key==="ArrowLeft")setMoon(m-21)};
+
+// 5: telescope
+const scope=$("#scope"),lens=$("#lens"),spots=[[22,30],[75,45],[40,78]];
+const dots=spots.map(([a,b])=>{const d=document.createElement("i");d.className="star";d.style.cssText=`left:${a}%;top:${b}%;transform:scale(.6)`;scope.prepend(d);return d});
+function find(i){if(dots[i].found)return;dots[i].found=1;const b=document.createElement("button");b.textContent=DETAILS.confessions[i][0];b.style.margin="4px";
+  b.onclick=()=>{$("#conf").textContent=DETAILS.confessions[i][1];b.scrollIntoView({behavior:"smooth"})};$("#found").append(b)}
+function look(a,b){lens.style.left=a+"%";lens.style.top=b+"%";spots.forEach((s,i)=>{if(Math.hypot(a-s[0],b-s[1])<14)find(i)})}
+look(50,50);
+scope.onpointerdown=e=>{scope.setPointerCapture(e.pointerId);look(...pos(scope,e))};
+scope.onpointermove=e=>{if(scope.hasPointerCapture(e.pointerId))look(...pos(scope,e))};
+
+// 6: breathe
+let c=0,big=false,wait=false;
+$("#breath").onclick=e=>{if(wait)return;wait=true;big=!big;e.target.style.transform=big?"scale(1.35)":"scale(.8)";$("#calm").textContent=DETAILS.calm[c++%DETAILS.calm.length];setTimeout(()=>wait=false,1500)};
+
+// 7: listening
+$("#release").onclick=()=>{const t=$("#yap");if(!t.value.trim()){$("#heard").textContent="Take your time. I’m here.";return}
+  t.classList.add("gone");warp=3;setTimeout(()=>{t.value="";t.classList.remove("gone");$("#heard").textContent="Gone to the stars. Tell me the boring parts too. I want all of them."},1300)};
+
+// 8: planets
+DETAILS.photos.forEach(([f,cap],i)=>{const b=document.createElement("button");b.className="planet";b.setAttribute("aria-label",cap);
+  b.style.cssText=`left:${[14,86,14,86][i]}%;top:${[18,18,82,82][i]}%`;
+  b.onclick=()=>{const v=$("#view");v.classList.remove("show");setTimeout(()=>{const img=new Image();img.alt=cap;img.onerror=()=>img.replaceWith(f+" goes here");img.src=f;$("#frame").replaceChildren(img);$("#cap").textContent=cap;v.classList.add("show")},250)};$("#orbit").append(b)});
+
+// 9: spell her name
+$("#final").onclick=()=>{
+  const o=document.createElement("canvas");o.width=W;o.height=120;const g=o.getContext("2d"),name=DETAILS.herName.toUpperCase();
+  const w=Math.min(W,440)-40;let f=90;do{g.font=`bold ${f--}px Georgia`}while(g.measureText(name).width>w);
+  g.textAlign="center";g.fillText(name,W/2,90);
+  const data=g.getImageData(0,0,W,120).data,all=[],top=$("#final").getBoundingClientRect().top+50;
+  for(let y=0;y<120;y+=4)for(let a=0;a<W;a+=4)if(data[(y*W+a)*4+3]>128)all.push([a,y+top]);
+  spell=all.length>420?Array.from({length:420},(_,i)=>all[Math.floor(i*all.length/420)]):all;
+  setTimeout(()=>$("#choose").textContent="Even on the most ordinary days, you are appreciated.",1800);
+};
+</script></body></html>
